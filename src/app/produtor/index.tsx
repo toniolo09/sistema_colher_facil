@@ -1,5 +1,6 @@
-import { NotepadText } from 'lucide-react-native';
-import { StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { ChevronRight, NotepadText, Plus } from 'lucide-react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
@@ -18,6 +19,7 @@ import { greeting } from '@/lib/time';
 import { colors, fonts, radius } from '@/theme';
 
 export default function InicioProdutor() {
+  const router = useRouter();
   const usuario = useUsuario();
   const pedidos = usePedidos();
   const produtos = useMeusProdutos();
@@ -28,7 +30,7 @@ export default function InicioProdutor() {
   const refetch = () => Promise.all([pedidos.refetch(), produtos.refetch()]);
 
   return (
-    <Screen onRefresh={refetch} refreshing={pedidos.isRefetching}>
+    <Screen withTabBar onRefresh={refetch} refreshing={pedidos.isRefetching}>
       <Text variant="secondary" style={styles.greeting}>
         {greeting()}
       </Text>
@@ -52,6 +54,23 @@ export default function InicioProdutor() {
             <StatCard valor={novos} rotulo="Novos pedidos" destaque />
             <StatCard valor={produtos.data?.length} rotulo="Produtos cadastrados" />
           </View>
+
+          <Pressable
+            onPress={() => router.push('/novo-produto')}
+            accessibilityRole="button"
+            accessibilityLabel="Cadastrar produto"
+            style={({ pressed }) => [styles.shortcutPress, pressed && styles.pressed]}
+          >
+            <GlassView style={styles.shortcut}>
+              <View style={styles.shortcutIcon}>
+                <Plus size={24} color={colors.forest} />
+              </View>
+              <Text variant="bodyStrong" style={styles.shortcutLabel}>
+                Cadastrar produto
+              </Text>
+              <ChevronRight size={22} color={colors.ink3} />
+            </GlassView>
+          </Pressable>
 
           <Text variant="heading" style={styles.sectionTitle} accessibilityRole="header">
             Pedidos recentes
@@ -107,5 +126,17 @@ const styles = StyleSheet.create({
   statLabel: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   statText: { flexShrink: 1 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.clay },
+  shortcutPress: { marginTop: 14 },
+  pressed: { opacity: 0.8 },
+  shortcut: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 },
+  shortcutIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: colors.sage,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  shortcutLabel: { flex: 1 },
   sectionTitle: { marginTop: 32, marginBottom: 10 },
 });

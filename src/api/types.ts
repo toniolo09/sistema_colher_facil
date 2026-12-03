@@ -17,6 +17,18 @@ export type User = Timestamps & {
   email_verified_at: string | null;
 };
 
+export type Categoria = Timestamps & {
+  id: number;
+  nome: string;
+  descricao: string;
+};
+
+export type TipoDeProducao = Timestamps & {
+  id: number;
+  nome: string;
+  descricao: string;
+};
+
 // Colunas decimal chegam como número no SQLite e como string no MySQL.
 type Decimal = number | string;
 
@@ -69,4 +81,13 @@ export type RegisterPayload = {
   tipo_usuario: TipoUsuario;
   telefone: string;
   nome_propriedade?: string;
+};
+
+export type ProdutoPayload = {
+  nome: string;
+  descricao: string;
+  preco: number;
+  categoria_id: number;
+  tipo_de_producao_id: number;
+  imagem?: string;
 };

@@ -14,10 +14,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, gutter } from '@/theme';
 
 import { ScreenBackground } from './ScreenBackground';
+import { useTabBarSpace } from './TabBar';
 
 type ScreenProps = {
   children: ReactNode;
   footer?: ReactNode;
+  withTabBar?: boolean;
   onRefresh?: () => void;
   refreshing?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
@@ -26,10 +28,13 @@ type ScreenProps = {
 export function Screen({
   children,
   footer,
+  withTabBar = false,
   onRefresh,
   refreshing = false,
   contentStyle,
 }: ScreenProps) {
+  const tabBarSpace = useTabBarSpace();
+
   return (
     <View style={styles.root}>
       <ScreenBackground />
@@ -40,7 +45,11 @@ export function Screen({
         >
           <ScrollView
             keyboardShouldPersistTaps="handled"
-            contentContainerStyle={[styles.content, contentStyle]}
+            contentContainerStyle={[
+              styles.content,
+              { paddingBottom: withTabBar ? tabBarSpace : 24 },
+              contentStyle,
+            ]}
             refreshControl={
               onRefresh ? (
                 <RefreshControl
@@ -62,6 +71,6 @@ export function Screen({
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  content: { flexGrow: 1, paddingHorizontal: gutter, paddingTop: 12, paddingBottom: 32 },
+  content: { flexGrow: 1, paddingHorizontal: gutter, paddingTop: 12 },
   footer: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 8 },
 });

@@ -54,6 +54,7 @@ function RootNavigator() {
       </Stack.Protected>
       <Stack.Protected guard={isProdutor}>
         <Stack.Screen name="produtor" />
+        <Stack.Screen name="novo-produto" options={{ presentation: 'modal' }} />
       </Stack.Protected>
     </Stack>
   );
