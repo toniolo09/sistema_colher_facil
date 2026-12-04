@@ -1,120 +1,67 @@
 # ColheFácil
 
-Sistema de marketplace que conecta **produtores rurais** a **consumidores**, permitindo que o produtor cadastre e publique seus produtos, receba pedidos e acompanhe suas vendas, enquanto o consumidor encontra produtos próximos e manifesta interesse neles.
+Sistema de marketplace que conecta **produtores rurais** a **consumidores**: o produtor cadastra e publica seus produtos, recebe pedidos e acompanha suas vendas; o consumidor encontra produtos e manifesta interesse neles.
 
-> **Status:** em desenvolvimento inicial. Hoje o repositório contém a modelagem do banco de dados (migrations e models) e a documentação de requisitos. Os controllers existem como esqueletos e ainda não há rotas de API nem interface.
+O repositório tem duas partes:
 
-## Sumário
+- **App mobile** (raiz): Expo + React Native + TypeScript.
+- **API** (`backend/`): Laravel 12 + Sanctum, com SQLite.
 
-- [Funcionalidades previstas](#funcionalidades-previstas)
-- [Tecnologias](#tecnologias)
-- [Estrutura do repositório](#estrutura-do-repositório)
-- [Modelo de dados](#modelo-de-dados)
-- [Como executar](#como-executar)
-- [Estado atual do projeto](#estado-atual-do-projeto)
-- [Documentação](#documentação)
-
-## Funcionalidades previstas
-
-Conforme os requisitos funcionais em [`documentacao/`](documentacao/):
-
-**Produtor**
-- Cadastro com nome completo, nome da propriedade, município, estado, telefone/WhatsApp e tipos de produção, com aceite dos termos de uso.
-- Login, edição de perfil, endereço de retirada e horários de funcionamento.
-- Cadastro e publicação de produtos (foto, nome, categoria, descrição, preço, unidade de medida, estoque, retirada e/ou entrega local), com status *Ativo* ou *Pausado*.
-- Gestão de pedidos por status (*Novo*, *Em preparo*, *Pronto*, *Concluído*), com aceite ou recusa de pedidos novos.
-- Painel inicial com indicadores e área de vendas por período: total vendido, quantidade de pedidos, ticket médio, produto mais vendido, gráfico semanal e últimas vendas.
-
-**Consumidor**
-- Marketplace com produtos próximos, indicando a distância até o produtor.
-- Busca e filtro por categoria (Frutas, Verduras, Legumes, Laticínios, Orgânicos).
-- Detalhes do produto, escolha de quantidade e manifestação de interesse.
-
-## Tecnologias
-
-| Camada | Tecnologia |
-| --- | --- |
-| Linguagem | PHP 8.2+ |
-| Framework | Laravel 12 |
-| Banco de dados | SQLite (padrão do `.env.example`) |
-| Front-end / build | Vite 7, Tailwind CSS 4, Axios |
-| Testes | PHPUnit 11 |
-| Qualidade de código | Laravel Pint |
-
-## Estrutura do repositório
+## Estrutura
 
 ```
 sistema_colher_facil/
-├── backend/          # Aplicação Laravel
-│   ├── app/
-│   │   ├── Http/Controllers/   # Categoria, Pedido, Produto, TipoDeProducao
-│   │   └── Models/             # Categoria, Pedido, Produto, TipoDeProducao, User
-│   ├── database/migrations/    # Estrutura das tabelas
-│   ├── routes/web.php
-│   └── tests/
-└── documentacao/     # Requisitos funcionais e regras de negócio (PDF)
+├── src/app/         # rotas do app (expo-router): entrar, cadastro, produtor/*, consumidor/*, produto/[id]
+├── src/api/         # cliente HTTP e tipos espelhados do backend
+├── src/components/  # componentes base do design system
+├── src/features/    # dados e componentes por funcionalidade
+├── src/theme/       # cores, tipografia e medidas
+├── design/telas/    # telas de referência
+├── backend/         # API Laravel (controllers, models, migrations, routes/api.php)
+└── documentacao/    # requisitos funcionais, regras de negócio e casos de uso
 ```
 
-## Modelo de dados
-
-| Tabela | Descrição | Principais campos |
-| --- | --- | --- |
-| `users` | Usuários (produtores e consumidores) | `name`, `email`, `password` |
-| `tipos_de_producao` | Tipos de produção | `nome`, `descricao` |
-| `categorias` | Categorias de produto | `nome`, `descricao` |
-| `produtos` | Produtos de um produtor | `nome`, `descricao`, `preco`, `imagem`, `tipo_de_producao_id`, `categoria_id`, `user_id` |
-| `pedidos` | Pedidos entre produtor e consumidor | `produtor`, `consumidor` (ambos FK de `users`), `valor_total` |
-| `table_pedidos_produtos` | Itens do pedido (pivô) | `pedido_id`, `produto_id`, `quantidade`, `preco_unitario` |
-
-Relacionamento já implementado em código: `Pedido` ↔ `Produto` (muitos para muitos) pela tabela `table_pedidos_produtos`, com `quantidade` e `preco_unitario` no pivô.
-
-## Como executar
+## Backend
 
 Pré-requisitos: PHP 8.2+, Composer e Node.js com npm.
 
 ```bash
-git clone https://github.com/toniolo09/sistema_colher_facil.git
-cd sistema_colher_facil/backend
-
-# Instala dependências, cria o .env, gera a APP_KEY, roda as migrations e compila os assets
-composer run setup
+cd backend
+composer run setup              # instala, cria o .env, gera a APP_KEY e roda as migrations
+php artisan migrate:fresh --seed  # cria categorias e tipos de produção usados no app
+php artisan serve               # http://localhost:8000 — rotas em /api
 ```
 
-Se preferir fazer manualmente:
+Rotas principais (`backend/routes/api.php`):
+
+- Sem login: `POST /register`, `POST /login`, `GET /produtos`, `GET /categorias`, `GET /tipos-de-producao`.
+- Com token (Sanctum): `GET /user`, `POST /logout`, cadastro de produtos e `GET · POST · PATCH /pedidos`.
+
+## App
+
+Pré-requisitos: Node.js 22 e o app Expo Go no celular (ou um simulador iOS/Android).
 
 ```bash
-composer install
-cp .env.example .env
-php artisan key:generate
-touch database/database.sqlite   # necessário com DB_CONNECTION=sqlite
-php artisan migrate
 npm install
-npm run build
+cp .env.example .env
 ```
 
-Para desenvolvimento (servidor, fila, logs e Vite juntos):
+No `.env`, aponte `EXPO_PUBLIC_API_URL` para a API (ex.: `http://localhost:8000/api`). No celular físico, troque `localhost` pelo IP da sua máquina na rede.
 
 ```bash
-composer run dev
+npm start          # abre o Expo; aperte i para iOS ou a para Android
+npm run typecheck  # tsc --noEmit
+npm run lint       # ESLint + Prettier
 ```
 
-A aplicação fica disponível em `http://localhost:8000`.
+### Telas
 
-Para rodar os testes:
+**Produtor:** entrar, cadastro, início, meus produtos, cadastrar produto, pedidos (aceitar, recusar e acompanhar o status), vendas por período e perfil com sair da conta.
 
-```bash
-composer run test
-```
-
-## Estado atual do projeto
-
-- **Implementado:** models, migrations e relacionamento entre pedidos e produtos.
-- **Esqueleto (sem lógica):** `CategoriaController`, `PedidoController`, `ProdutoController` e `TipoDeProducaoController`.
-- **Pendente:** rotas, autenticação, validações das regras de negócio, interface e demais requisitos funcionais.
-- **Atenção:** a migration `create_tipos_de_producao` usa `$table->category(...)`, método que não existe no Laravel. Enquanto isso não for corrigido (por exemplo, trocando por `$table->enum('tipo', [...])`), o `php artisan migrate` falha nessa etapa.
-- O `.env.example` ainda está com valores padrão do Laravel (`APP_NAME=Laravel`, `APP_LOCALE=en`), e o `backend/README.md` é o texto padrão do framework.
+**Consumidor:** cadastro, marketplace com busca e categorias, detalhe do produto com "Tenho interesse", interesses (com cancelamento enquanto o pedido é novo) e perfil.
 
 ## Documentação
 
-- [Requisitos Funcionais](documentacao/Requisitos_Funcionais_ColheFacil.pdf)
-- [Regras de Negócio](documentacao/Regras_de_Negocio_ColheFacil.pdf)
+- [Requisitos Funcionais](documentacao/Requisitos_Funcionais_ColheFacil.docx)
+- [Regras de Negócio](documentacao/Regras_de_Negocio_ColheFacil.docx)
+- [Diagrama de Casos de Uso](documentacao/DiagramaCasoDeUso.pdf)
