@@ -4,18 +4,21 @@ import type { StatusPedido } from '@/api/types';
 import { Text } from '@/components/Text';
 import { colors } from '@/theme';
 
+import { rotuloDoStatus } from './status';
+
 const neutralBg = '#ECE8E0';
 
-const statusStyles: Record<StatusPedido, { label: string; color: string; background: string }> = {
-  pendente: { label: 'Novo', color: colors.clay, background: colors.clayBg },
-  confirmado: { label: 'Confirmado', color: colors.slate, background: colors.slateBg },
-  enviado: { label: 'Enviado', color: colors.sageInk, background: colors.sage },
-  entregue: { label: 'Entregue', color: colors.ink2, background: neutralBg },
-  cancelado: { label: 'Cancelado', color: colors.ink2, background: neutralBg },
+const statusStyles: Record<StatusPedido, { color: string; background: string }> = {
+  pendente: { color: colors.clay, background: colors.clayBg },
+  confirmado: { color: colors.slate, background: colors.slateBg },
+  enviado: { color: colors.sageInk, background: colors.sage },
+  entregue: { color: colors.ink2, background: neutralBg },
+  cancelado: { color: colors.ink2, background: neutralBg },
 };
 
 export function StatusBadge({ status }: { status: StatusPedido }) {
-  const { label, color, background } = statusStyles[status];
+  const { color, background } = statusStyles[status];
+  const label = rotuloDoStatus[status];
   return (
     <View style={[styles.badge, { backgroundColor: background }]}>
       <Text style={[styles.label, { color }]}>{label}</Text>

@@ -43,7 +43,8 @@ function RootNavigator() {
   if (isLoading) return null;
 
   const tipo = token !== null ? usuario.data?.tipo_usuario : undefined;
-  const isProdutor = tipo !== undefined && tipo !== 'consumidor';
+  const isConsumidor = tipo === 'consumidor';
+  const isProdutor = tipo !== undefined && !isConsumidor;
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }}>
@@ -55,6 +56,10 @@ function RootNavigator() {
       <Stack.Protected guard={isProdutor}>
         <Stack.Screen name="produtor" />
         <Stack.Screen name="novo-produto" options={{ presentation: 'modal' }} />
+      </Stack.Protected>
+      <Stack.Protected guard={isConsumidor}>
+        <Stack.Screen name="consumidor" />
+        <Stack.Screen name="produto/[id]" />
       </Stack.Protected>
     </Stack>
   );

@@ -10,8 +10,13 @@ import { colors } from '@/theme';
 import { StatusBadge } from './StatusBadge';
 import { descreverItens, valorDoPedido } from './valor';
 
-export function PedidoRow({ pedido }: { pedido: Pedido }) {
-  const detalhe = `${descreverItens(pedido)} · ${timeAgo(pedido.created_at)}`;
+type PedidoRowProps = {
+  pedido: Pedido;
+  quando?: string;
+};
+
+export function PedidoRow({ pedido, quando = timeAgo(pedido.created_at) }: PedidoRowProps) {
+  const detalhe = `${descreverItens(pedido)} · ${quando}`;
   return (
     <View
       style={styles.row}

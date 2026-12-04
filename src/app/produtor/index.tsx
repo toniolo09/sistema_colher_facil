@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
 import { GlassView } from '@/components/GlassView';
 import { GroupCard } from '@/components/GroupCard';
+import { LinkButton } from '@/components/LinkButton';
 import { Screen } from '@/components/Screen';
 import { Skeleton } from '@/components/Skeleton';
 import { Text } from '@/components/Text';
@@ -72,9 +73,17 @@ export default function InicioProdutor() {
             </GlassView>
           </Pressable>
 
-          <Text variant="heading" style={styles.sectionTitle} accessibilityRole="header">
-            Pedidos recentes
-          </Text>
+          <View style={styles.sectionHeader}>
+            <Text variant="heading" accessibilityRole="header">
+              Pedidos recentes
+            </Text>
+            <LinkButton
+              label="Ver todos"
+              tone="forest"
+              strong
+              onPress={() => router.navigate('/produtor/pedidos')}
+            />
+          </View>
 
           {!pedidos.data ? (
             <Skeleton height={150} radius={radius.card} />
@@ -138,5 +147,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   shortcutLabel: { flex: 1 },
-  sectionTitle: { marginTop: 32, marginBottom: 10 },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 32,
+    marginBottom: 10,
+  },
 });

@@ -6,15 +6,31 @@ import { useUsuario } from '@/features/auth/api';
 
 const produtosKey = ['produtos'] as const;
 
-// O GET /produtos devolve os produtos de todos; aqui ficam só os do produtor logado.
-export function useMeusProdutos() {
-  const usuario = useUsuario();
-  const userId = usuario.data?.id;
+const buscarProdutos = () => request<Produto[]>('/produtos');
+
+export function useProdutos() {
+  return useQuery({ queryKey: produtosKey, queryFn: buscarProdutos });
+}
+
+// O GET /produtos devolve os produtos de todos; aqui ficam só os de um produtor.
+export function useProdutosDoProdutor(produtorId: number | undefined) {
   return useQuery({
     queryKey: produtosKey,
-    queryFn: () => request<Produto[]>('/produtos'),
-    enabled: userId !== undefined,
-    select: (produtos) => produtos.filter((produto) => produto.user_id === userId),
+    queryFn: buscarProdutos,
+    enabled: produtorId !== undefined,
+    select: (produtos) => produtos.filter((produto) => produto.user_id === produtorId),
+  });
+}
+
+export function useMeusProdutos() {
+  const usuario = useUsuario();
+  return useProdutosDoProdutor(usuario.data?.id);
+}
+
+export function useProduto(id: number) {
+  return useQuery({
+    queryKey: [...produtosKey, id],
+    queryFn: () => request<Produto>(`/produtos/${id}`),
   });
 }
 

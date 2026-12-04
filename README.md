@@ -24,7 +24,7 @@ npm run lint       # ESLint + Prettier
 ## Estrutura
 
 ```
-src/app/         rotas (expo-router): entrar, cadastro, produtor
+src/app/         rotas (expo-router): entrar, cadastro, produtor/*, consumidor/*, produto/[id]
 src/api/         cliente HTTP e tipos espelhados do backend
 src/components/  componentes base do design system
 src/features/    dados e componentes por funcionalidade
@@ -34,4 +34,8 @@ design/telas/    telas de referência
 
 ## Telas
 
-Prontas: entrar, cadastro do produtor e início do produtor. As demais (produtos, pedidos, vendas, perfil e o marketplace do consumidor) entram nas próximas etapas.
+**Produtor:** entrar, cadastro, início, meus produtos, cadastrar produto, pedidos (aceitar, recusar e acompanhar o status), vendas por período e perfil com sair da conta.
+
+**Consumidor:** cadastro, marketplace com busca e categorias, detalhe do produto com "Tenho interesse", interesses (com cancelamento enquanto o pedido é novo) e perfil.
+
+Para testar com dados: no backend, rode `php artisan migrate:fresh --seed`, que cria as categorias e os tipos de produção usados no cadastro de produto.

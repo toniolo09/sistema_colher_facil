@@ -8,6 +8,7 @@ import { z } from 'zod';
 
 import { ApiError } from '@/api/client';
 import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
 import { Field } from '@/components/Field';
 import { GroupCard } from '@/components/GroupCard';
 import { IconButton } from '@/components/IconButton';
@@ -33,6 +34,8 @@ export default function Cadastro() {
   const router = useRouter();
   const cadastro = useCadastro();
   const [step, setStep] = useState<1 | 2>(1);
+  const [tipo, setTipo] = useState<'produtor' | 'consumidor'>('produtor');
+  const totalSteps = tipo === 'produtor' ? 2 : 1;
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const { control, handleSubmit, trigger, setError, formState } = useForm<FormValues>({
@@ -59,8 +62,8 @@ export default function Cadastro() {
         telefone: values.telefone,
         email: values.email,
         password: values.password,
-        tipo_usuario: 'produtor',
-        nome_propriedade: values.nome_propriedade || undefined,
+        tipo_usuario: tipo,
+        nome_propriedade: (tipo === 'produtor' && values.nome_propriedade) || undefined,
       },
       {
         onError: (error) => {
@@ -78,7 +81,7 @@ export default function Cadastro() {
   return (
     <Screen
       footer={
-        step === 1 ? (
+        step === 1 && tipo === 'produtor' ? (
           <Button label="Continuar" onPress={goToSecondStep} />
         ) : (
           <Button label="Criar minha conta" onPress={submit} loading={cadastro.isPending} />
@@ -92,12 +95,14 @@ export default function Cadastro() {
           onPress={() => (step === 2 ? setStep(1) : router.back())}
         />
         <Text variant="secondary" style={styles.stepCount}>
-          {step} de 2
+          {step} de {totalSteps}
         </Text>
       </View>
-      <View style={styles.progress} accessibilityLabel={`Passo ${step} de 2`}>
+      <View style={styles.progress} accessibilityLabel={`Passo ${step} de ${totalSteps}`}>
         <View style={[styles.progressPart, styles.progressDone]} />
-        <View style={[styles.progressPart, step === 2 && styles.progressDone]} />
+        {totalSteps === 2 && (
+          <View style={[styles.progressPart, step === 2 && styles.progressDone]} />
+        )}
       </View>
 
       {step === 1 ? (
@@ -106,9 +111,26 @@ export default function Cadastro() {
             Seus dados
           </Text>
           <Text variant="secondary" style={styles.subtitle}>
-            É assim que os clientes vão falar com você.
+            {tipo === 'produtor'
+              ? 'É assim que os clientes vão falar com você.'
+              : 'É assim que os produtores vão falar com você.'}
           </Text>
           <View style={styles.form}>
+            <View style={styles.choices}>
+              <Text variant="label">Quero</Text>
+              <View style={styles.chips}>
+                <Chip
+                  label="Vender"
+                  selected={tipo === 'produtor'}
+                  onPress={() => setTipo('produtor')}
+                />
+                <Chip
+                  label="Comprar"
+                  selected={tipo === 'consumidor'}
+                  onPress={() => setTipo('consumidor')}
+                />
+              </View>
+            </View>
             <GroupCard>
               <Controller
                 control={control}
@@ -205,14 +227,14 @@ export default function Cadastro() {
                 )}
               />
             </GroupCard>
-
-            {submitError && (
-              <Text variant="secondary" style={styles.error} accessibilityLiveRegion="polite">
-                {submitError}
-              </Text>
-            )}
           </View>
         </>
+      )}
+
+      {submitError && (
+        <Text variant="secondary" style={styles.submitError} accessibilityLiveRegion="polite">
+          {submitError}
+        </Text>
       )}
     </Screen>
   );
@@ -233,4 +255,7 @@ const styles = StyleSheet.create({
   subtitle: { marginTop: 6, fontSize: 17 },
   form: { marginTop: 28, gap: 24 },
   error: { color: colors.clay },
+  submitError: { color: colors.clay, marginTop: 16 },
+  choices: { gap: 10 },
+  chips: { flexDirection: 'row', gap: 8 },
 });

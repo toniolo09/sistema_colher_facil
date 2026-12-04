@@ -35,7 +35,7 @@ type Decimal = number | string;
 export type Produto = Timestamps & {
   id: number;
   nome: string;
-  descricao: string;
+  descricao: string | null;
   preco: Decimal;
   imagem: string | null;
   tipo_de_producao_id: number;
@@ -85,9 +85,13 @@ export type RegisterPayload = {
 
 export type ProdutoPayload = {
   nome: string;
-  descricao: string;
+  descricao?: string;
   preco: number;
   categoria_id: number;
   tipo_de_producao_id: number;
   imagem?: string;
+};
+
+export type PedidoPayload = {
+  produtos: { produto_id: number; quantidade: number }[];
 };

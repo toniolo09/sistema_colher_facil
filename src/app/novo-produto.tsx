@@ -26,8 +26,7 @@ function parsePreco(value: string) {
 // Regras do ProdutoController::store.
 const schema = z.object({
   nome: z.string().trim().min(1, 'Informe o nome do produto').max(255),
-  // A validação aceita descrição vazia, mas a coluna no banco é NOT NULL e o insert falha sem ela.
-  descricao: z.string().trim().min(1, 'Escreva uma descrição curta'),
+  descricao: z.string().trim(),
   preco: z
     .string()
     .trim()
@@ -97,7 +96,7 @@ export default function NovoProduto() {
             name="descricao"
             render={({ field }) => (
               <Field
-                label="Descrição"
+                label="Descrição (opcional)"
                 value={field.value}
                 onChangeText={field.onChange}
                 onBlur={field.onBlur}

@@ -1,8 +1,9 @@
 import type { Pedido } from '@/api/types';
+import { contaComoVenda } from '@/features/pedidos/status';
 import { valorDoPedido } from '@/features/pedidos/valor';
 import { parseTimestamp } from '@/lib/time';
 
-const monthNames = [
+export const nomesDosMeses = [
   'janeiro',
   'fevereiro',
   'março',
@@ -26,17 +27,16 @@ function totalDoMes(pedidos: Pedido[], mes: Date) {
     .reduce((total, pedido) => total + valorDoPedido(pedido), 0);
 }
 
-// Pedidos cancelados não contam como venda.
 export function resumirMes(pedidos: Pedido[], now = new Date()) {
-  const validos = pedidos.filter((pedido) => pedido.status !== 'cancelado');
+  const validos = pedidos.filter(contaComoVenda);
   const anterior = new Date(now.getFullYear(), now.getMonth() - 1, 1);
 
   const total = totalDoMes(validos, now);
   const totalAnterior = totalDoMes(validos, anterior);
 
   return {
-    nomeMes: monthNames[now.getMonth()],
-    nomeMesAnterior: monthNames[anterior.getMonth()],
+    nomeMes: nomesDosMeses[now.getMonth()],
+    nomeMesAnterior: nomesDosMeses[anterior.getMonth()],
     total,
     variacao: totalAnterior > 0 ? (total - totalAnterior) / totalAnterior : null,
   };
