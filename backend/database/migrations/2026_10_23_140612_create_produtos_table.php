@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->timestamps();
             $table->string('nome');
-            $table->string('descricao');
+            $table->string('descricao')->nullable();
             $table->decimal('preco', 10, 2);
             $table->foreignId('tipo_de_producao_id')->constrained('tipos_de_producao')->onDelete('cascade');
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');

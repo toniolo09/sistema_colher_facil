@@ -21,7 +21,6 @@ class ProdutoController extends Controller
      */
     public function store(Request $request)
     {
-        // Apenas admin ou produtor podem cadastrar produtos
         if (!in_array($request->user()->tipo_usuario, ['admin', 'produtor'])) {
             return response()->json(['error' => 'Acesso negado. Apenas produtores ou administradores podem cadastrar produtos.'], 403);
         }
@@ -35,7 +34,6 @@ class ProdutoController extends Controller
             'imagem' => 'nullable|string',
         ]);
 
-        // Cria o produto associando o user_id do usuário logado[cite: 7]
         $produto = Produto::create([
             'nome' => $request->nome,
             'descricao' => $request->descricao,
@@ -62,7 +60,6 @@ class ProdutoController extends Controller
      */
     public function update(Request $request, Produto $produto)
     {
-        // Admin ou o próprio dono do produto podem atualizar
         if ($request->user()->tipo_usuario !== 'admin' && $produto->user_id !== $request->user()->id) {
             return response()->json(['error' => 'Não autorizado a alterar este produto.'], 403);
         }
@@ -86,7 +83,6 @@ class ProdutoController extends Controller
      */
     public function destroy(Request $request, Produto $produto)
     {
-        // Admin ou o próprio dono do produto podem excluir
         if ($request->user()->tipo_usuario !== 'admin' && $produto->user_id !== $request->user()->id) {
             return response()->json(['error' => 'Não autorizado a excluir este produto.'], 403);
         }
