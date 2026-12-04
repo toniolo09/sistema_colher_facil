@@ -39,7 +39,7 @@ class PedidoController extends Controller
             'produtos.*.quantidade' => 'required|integer|min:1',
         ]);
 
-        $produtos = Produto::whereIn('id', collect($data['produtos'])->pluck('produto_id'))->get();
+        $produtos = Produto::whereIn('id', collect($data['produtos'])->pluck('produto_id'))->get()->keyBy('id');
         $produtores = $produtos->pluck('user_id')->unique();
 
         if ($produtores->count() > 1) {
@@ -48,7 +48,7 @@ class PedidoController extends Controller
             ], 422);
         }
 
-        $pedido = DB::transaction(function () use ($data, $user, $produtores) {
+        $pedido = DB::transaction(function () use ($data, $user, $produtos, $produtores) {
             $pedido = Pedido::create([
                 'consumidor_id' => $user->id,
                 'produtor_id' => $produtores->first(),
@@ -57,7 +57,10 @@ class PedidoController extends Controller
 
             $itens = [];
             foreach ($data['produtos'] as $item) {
-                $itens[$item['produto_id']] = ['quantidade' => $item['quantidade']];
+                $itens[$item['produto_id']] = [
+                    'quantidade' => $item['quantidade'],
+                    'preco_unitario' => $produtos[$item['produto_id']]->preco,
+                ];
             }
             $pedido->produtos()->attach($itens);
 
